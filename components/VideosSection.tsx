@@ -7,6 +7,7 @@ type VideoItem = {
   description: string
   hashtags: string
   platform: 'youtube' | 'instagram' | 'tiktok'
+  orientation: 'portrait' | 'landscape'
   embedUrl: string
   watchUrl: string
 }
@@ -18,6 +19,7 @@ const videos: VideoItem[] = [
       'Extracto de la participación de Anyelo SenPro en el programa de concurso chileno Ahora Caigo de TVN.',
     hashtags: '#AhoraCaigo #TVN #SenPro #Chile #Concurso #Televisión',
     platform: 'youtube',
+    orientation: 'landscape',
     embedUrl: 'https://www.youtube.com/embed/DrBnSsPCZ6I',
     watchUrl: 'https://www.youtube.com/watch?v=DrBnSsPCZ6I',
   },
@@ -27,6 +29,7 @@ const videos: VideoItem[] = [
       'Un momento entretenido en The Floor Chile donde mostraron una faceta más marcial y técnica de SenPro, con combos suaves y buena vibra en pantalla.',
     hashtags: '#TheFloorChile #TVN #SenPro #Chile #ArtesMarciales #Televisión',
     platform: 'youtube',
+    orientation: 'portrait',
     embedUrl: 'https://www.youtube.com/embed/oZSNMt8MeRM',
     watchUrl: 'https://youtube.com/shorts/oZSNMt8MeRM',
   },
@@ -36,6 +39,7 @@ const videos: VideoItem[] = [
       'Aquí un breve video de mi presentación en el conmemorativo de #CristianG y #FlacoR (Q.E.P.D.), donde participé con mucho cariño y respeto. Gracias a Freeky Gee por la grabación.',
     hashtags: '#SenPro #QuePasa!',
     platform: 'instagram',
+    orientation: 'portrait',
     embedUrl: 'https://www.instagram.com/reel/C75NMVAgty0/embed/',
     watchUrl: 'https://www.instagram.com/reel/C75NMVAgty0/?igsh=NDVhd3M4NWFmNnYy',
   },
@@ -45,6 +49,7 @@ const videos: VideoItem[] = [
       'Presentación de SenPro en Club Hell interpretando Mamacita, registrada y compartida en TikTok.',
     hashtags: '#Mamacita #ClubHell #SenPro #Live #QuePasa #Kogollete',
     platform: 'tiktok',
+    orientation: 'portrait',
     embedUrl: 'https://www.tiktok.com/player/v1/7540513463009856773',
     watchUrl: 'https://www.tiktok.com/@senpro_daiser/video/7540513463009856773',
   },
@@ -85,11 +90,20 @@ export default function VideosSection() {
   }, [modalIndex])
 
   const activeVideo = videos[activeIndex]
+  const isPortrait = activeVideo.orientation === 'portrait'
   const canEmbedInstagram =
     activeVideo.platform === 'instagram' &&
     (activeVideo.embedUrl.includes('/embed') ||
       activeVideo.embedUrl.includes('/reel') ||
       activeVideo.embedUrl.includes('/p/'))
+  const embedAllow =
+    activeVideo.platform === 'tiktok'
+      ? 'autoplay; encrypted-media; fullscreen; picture-in-picture'
+      : 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+  const phoneFrameStyle = {
+    width: 'min(86vw, 360px, 40.5vh)',
+    aspectRatio: '9 / 16',
+  }
 
   const goToPrevious = () => {
     setActiveIndex((current) => (current - 1 + videos.length) % videos.length)
@@ -148,7 +162,8 @@ export default function VideosSection() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.8fr] items-stretch">
             <div className="bg-zinc-950/80 border border-white/10 rounded-2xl overflow-hidden shadow-2xl shadow-black/40">
               <div
-                className="relative aspect-video bg-black overflow-hidden"
+                className={`relative overflow-hidden ${isPortrait ? 'flex items-center justify-center bg-zinc-950 px-4 py-8' : 'aspect-video bg-black'}`}
+                style={isPortrait ? { height: 'min(72vh, 640px)' } : undefined}
                 onMouseEnter={() => setIsPaused(true)}
                 onMouseLeave={() => setIsPaused(false)}
                 onFocus={() => setIsPaused(true)}
@@ -156,89 +171,56 @@ export default function VideosSection() {
                 onTouchStart={() => setIsPaused(true)}
               >
                 <div className="flex h-full w-full items-center justify-center">
-                  {activeVideo.platform === 'instagram' ? (
-                    canEmbedInstagram ? (
-                      <div className="relative h-full w-full max-w-[360px]">
-                        <iframe
-                          className="h-full w-full"
-                          src={activeVideo.embedUrl}
-                          title={activeVideo.title}
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                          allowFullScreen
-                        />
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setModalIndex(activeIndex)
-                            setIsPaused(true)
-                          }}
-                          aria-label="Abrir video de Instagram en pantalla completa"
-                          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/60 p-4 text-white shadow-lg"
-                        >
-                          ▶
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex h-full w-full max-w-[540px] flex-col items-center justify-center gap-4 rounded-md border border-white/10 bg-black/60 p-6 text-center">
-                        <div className="flex items-center gap-3">
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-pink-500" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M7 2C4.238 2 2 4.238 2 7v10c0 2.762 2.238 5 5 5h10c2.762 0 5-2.238 5-5V7c0-2.762-2.238-5-5-5H7zm10 2a3 3 0 013 3v10a3 3 0 01-3 3H7a3 3 0 01-3-3V7a3 3 0 013-3h10z"/>
-                            <circle cx="12" cy="12" r="3" />
-                          </svg>
-                          <div className="text-left">
-                            <p className="text-white font-semibold">Ver Reel en Instagram</p>
-                            <p className="text-sm text-gray-300">Presentación de SenPro en Instagram</p>
-                          </div>
+                  {activeVideo.platform === 'instagram' && !canEmbedInstagram ? (
+                    <div className="flex h-full w-full max-w-[540px] flex-col items-center justify-center gap-4 rounded-md border border-white/10 bg-black/60 p-6 text-center">
+                      <div className="flex items-center gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-pink-500" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M7 2C4.238 2 2 4.238 2 7v10c0 2.762 2.238 5 5 5h10c2.762 0 5-2.238 5-5V7c0-2.762-2.238-5-5-5H7zm10 2a3 3 0 013 3v10a3 3 0 01-3 3H7a3 3 0 01-3-3V7a3 3 0 013-3h10z"/>
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        <div className="text-left">
+                          <p className="text-white font-semibold">Ver Reel en Instagram</p>
+                          <p className="text-sm text-gray-300">Presentación de SenPro en Instagram</p>
                         </div>
-                        <a
-                          href={activeVideo.watchUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-2 inline-flex items-center gap-2 rounded-md bg-gradient-to-r from-pink-500 to-yellow-400 px-4 py-2 text-sm font-semibold text-black shadow"
-                        >
-                          Abrir Reel en Instagram
-                        </a>
                       </div>
-                    )
-                  ) : activeVideo.platform === 'tiktok' ? (
-                    <div className="relative h-full w-full">
-                      <iframe
-                        className="mx-auto h-full max-w-[360px]"
-                        src={activeVideo.embedUrl}
-                        title={activeVideo.title}
-                        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                        allowFullScreen
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setModalIndex(activeIndex)
-                          setIsPaused(true)
-                        }}
-                        aria-label="Abrir video de TikTok en pantalla completa"
-                        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/60 p-4 text-white shadow-lg"
+                      <a
+                        href={activeVideo.watchUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-2 inline-flex items-center gap-2 rounded-md bg-gradient-to-r from-pink-500 to-yellow-400 px-4 py-2 text-sm font-semibold text-black shadow"
                       >
-                        ▶
-                      </button>
+                        Abrir Reel en Instagram
+                      </a>
                     </div>
                   ) : (
-                    <div className="relative h-full w-full">
+                    <div
+                      className={`relative h-full w-full overflow-hidden bg-black p-1 shadow-2xl ${
+                        isPortrait
+                          ? 'rounded-[2.5rem] border-[8px] border-zinc-700'
+                          : 'rounded-xl border-4 border-zinc-800'
+                      }`}
+                      style={isPortrait ? phoneFrameStyle : undefined}
+                    >
+                      {isPortrait && (
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute left-1/2 top-2 z-10 h-4 w-20 -translate-x-1/2 rounded-full bg-black"
+                        />
+                      )}
                       <iframe
-                        className="h-full w-full"
+                        className={`h-full w-full ${isPortrait ? 'rounded-[1.8rem]' : 'rounded-md'}`}
                         src={activeVideo.embedUrl}
                         title={activeVideo.title}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allow={embedAllow}
                         allowFullScreen
                       />
-
                       <button
                         type="button"
                         onClick={() => {
                           setModalIndex(activeIndex)
                           setIsPaused(true)
                         }}
-                        aria-label="Abrir video en pantalla completa"
+                        aria-label={`Abrir video de ${activeVideo.platform} en pantalla completa`}
                         className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/60 p-4 text-white shadow-lg"
                       >
                         ▶
@@ -319,45 +301,42 @@ export default function VideosSection() {
                 aria-label={videos[modalIndex].title}
               >
 
-                {/* Vertical players use a narrower frame; YouTube stays widescreen. */}
-                {videos[modalIndex].platform === 'instagram' ? (
-                  <div className="mx-auto rounded-md bg-zinc-900 p-3" style={{ width: 'min(92vw,420px)' }}>
-                    <div style={{ aspectRatio: '9/16', width: '100%' }}>
-                      <iframe
-                        className="h-full w-full rounded"
-                        src={videos[modalIndex].embedUrl}
-                        title={videos[modalIndex].title}
-                          loading="lazy"
-                          scrolling="no"
-                          frameBorder="0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowFullScreen
-                      />
-                    </div>
-                  </div>
-                ) : videos[modalIndex].platform === 'tiktok' ? (
-                  <div className="mx-auto rounded-md bg-zinc-900 p-3" style={{ width: 'min(92vw,420px)' }}>
-                    <div style={{ aspectRatio: '9/16', width: '100%' }}>
-                      <iframe
-                        className="h-full w-full rounded"
-                        src={`${videos[modalIndex].embedUrl}?autoplay=1`}
-                        title={videos[modalIndex].title}
-                        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                        allowFullScreen
-                      />
-                    </div>
+                {videos[modalIndex].orientation === 'portrait' ? (
+                  <div
+                    className="relative mx-auto overflow-hidden rounded-[2.5rem] border-[8px] border-zinc-700 bg-black p-1 shadow-2xl"
+                    style={phoneFrameStyle}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-1/2 top-2 z-10 h-4 w-20 -translate-x-1/2 rounded-full bg-black"
+                    />
+                    <iframe
+                      className="h-full w-full rounded-[1.8rem]"
+                      src={
+                        videos[modalIndex].platform === 'tiktok'
+                          ? `${videos[modalIndex].embedUrl}?autoplay=1`
+                          : videos[modalIndex].platform === 'youtube'
+                            ? `${videos[modalIndex].embedUrl}?rel=0&autoplay=1`
+                            : videos[modalIndex].embedUrl
+                      }
+                      title={videos[modalIndex].title}
+                      loading="lazy"
+                      allow="autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                    />
                   </div>
                 ) : (
-                  <div className="mx-auto rounded-md bg-zinc-900 p-3" style={{ width: 'min(92vw,1000px)' }}>
-                    <div style={{ aspectRatio: '16/9', width: '100%' }}>
-                      <iframe
-                        className="h-full w-full rounded"
-                        src={`${videos[modalIndex].embedUrl}?rel=0&autoplay=1`}
-                        title={videos[modalIndex].title}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowFullScreen
-                      />
-                    </div>
+                  <div
+                    className="relative mx-auto overflow-hidden rounded-2xl border-4 border-zinc-800 bg-black p-1 shadow-2xl"
+                    style={{ width: 'min(92vw,1000px)', aspectRatio: '16 / 9' }}
+                  >
+                    <iframe
+                      className="h-full w-full rounded-lg"
+                      src={`${videos[modalIndex].embedUrl}?rel=0&autoplay=1`}
+                      title={videos[modalIndex].title}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                    />
                   </div>
                 )}
               </div>
