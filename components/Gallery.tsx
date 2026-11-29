@@ -29,6 +29,8 @@ const GALLERY_CAPTIONS: Record<string, string> = {
 export default function Gallery() {
   const [images, setImages] = useState<GalleryImage[]>([])
   const [activeImage, setActiveImage] = useState<string | null>(null)
+  const [showAllImages, setShowAllImages] = useState(false)
+  const [rotationIndex, setRotationIndex] = useState(0)
   const railRef = useRef<HTMLDivElement | null>(null)
   const closeButtonRef = useRef<HTMLButtonElement | null>(null)
 
@@ -47,6 +49,8 @@ export default function Gallery() {
 
   useEffect(() => {
     const timer = window.setInterval(() => {
+      if (window.matchMedia('(min-width: 1024px)').matches) return
+
       const rail = railRef.current
       if (!rail || images.length <= 3) return
 
@@ -62,7 +66,30 @@ export default function Gallery() {
     return () => window.clearInterval(timer)
   }, [images.length])
 
+  useEffect(() => {
+    if (
+      showAllImages ||
+      activeImage ||
+      images.length <= 6 ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return
+    }
+
+    const timer = window.setInterval(() => {
+      if (!window.matchMedia('(min-width: 1024px)').matches) return
+      setRotationIndex((current) => (current + 6) % images.length)
+    }, 6800)
+
+    return () => window.clearInterval(timer)
+  }, [activeImage, images.length, showAllImages])
+
   const visibleImages = useMemo(() => images, [images])
+  const desktopImages = useMemo(() => {
+    if (showAllImages || visibleImages.length <= 6) return visibleImages
+
+    return Array.from({ length: 6 }, (_, index) => visibleImages[(rotationIndex + index) % visibleImages.length])
+  }, [rotationIndex, showAllImages, visibleImages])
 
   function captionFromPath(src: string) {
     try {
@@ -124,11 +151,21 @@ export default function Gallery() {
   }
 
   return (
-    <section id="gallery" className="py-24 bg-black/40">
+    <section id="gallery" className="bg-black/40 py-24">
       <div className="container">
-        <h2 className="text-3xl font-bold mb-4">Galería</h2>
+        <div className="mb-8 flex items-end justify-between gap-4">
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.3em] text-amber-300">En imágenes</p>
+            <h2 className="text-3xl font-bold md:text-4xl">Galería</h2>
+          </div>
+          {images.length > 0 && (
+            <p className="shrink-0 text-sm text-gray-400">
+              <span className="font-semibold text-white">{images.length}</span> momentos
+            </p>
+          )}
+        </div>
 
-        <div className="relative">
+        <div className="relative lg:hidden">
           {visibleImages.length > 3 && (
             <>
               <button
@@ -180,6 +217,42 @@ export default function Gallery() {
             ))}
           </div>
         </div>
+
+        <div className="hidden grid-cols-3 gap-4 lg:grid">
+          {desktopImages.map((image) => (
+            <button
+              key={image.src}
+              type="button"
+              onClick={() => setActiveImage(image.src)}
+              aria-label={`Ver foto: ${image.caption || 'SenPro'}`}
+              className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 text-left"
+            >
+              <img
+                loading="lazy"
+                src={image.src}
+                alt={image.caption}
+                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/10 opacity-80 transition group-hover:opacity-100" />
+              <span className="absolute inset-x-0 bottom-0 p-4 text-sm font-medium text-white">
+                {image.caption || 'Foto'}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {images.length > 6 && (
+          <div className="mt-8 hidden justify-center lg:flex">
+            <button
+              type="button"
+              onClick={() => setShowAllImages((show) => !show)}
+              aria-expanded={showAllImages}
+              className="rounded-full border border-amber-400/40 px-6 py-3 text-sm font-semibold text-amber-100 transition hover:border-amber-300 hover:bg-amber-300/10"
+            >
+              {showAllImages ? 'Ver menos' : 'Ver toda la galería'}
+            </button>
+          </div>
+        )}
 
         {activeImage && (
           <div
