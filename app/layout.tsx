@@ -5,7 +5,7 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://senpro.netlify.app'),
-  title: 'SenPro | Rapero y productor de rap chileno',
+  title: 'SEN PRO | Rapero y productor de rap chileno',
   description:
     'Sitio oficial de SenPro, rapero y productor de La Reina, Santiago de Chile. Escucha rap chileno, descubre videos, lanzamientos y novedades.',
   alternates: {
@@ -15,8 +15,8 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'es_CL',
     url: '/',
-    siteName: 'SenPro',
-    title: 'SenPro | Rapero y productor de rap chileno',
+    siteName: 'SEN PRO',
+    title: 'SEN PRO | Rapero y productor de rap chileno',
     description:
       'Sitio oficial de SenPro, rapero y productor de La Reina, Santiago de Chile.',
     images: [
@@ -30,13 +30,13 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'SenPro | Rapero y productor de rap chileno',
+    title: 'SEN PRO | Rapero y productor de rap chileno',
     description:
       'Sitio oficial de SenPro, rapero y productor de La Reina, Santiago de Chile.',
     images: ['/images/hero-graffiti.png'],
   },
-  authors: [{ name: 'SenPro' }],
-  creator: 'SenPro',
+  authors: [{ name: 'SEN PRO' }],
+  creator: 'SEN PRO',
   keywords: ['SenPro', 'rap chileno', 'hip hop chileno', 'rap de Santiago', 'rap de La Reina'],
   verification: {
     google: 'XObI1dQUtHmVv1PmtLbbqh5QGkXOi23xUFYrPUKNhTw',

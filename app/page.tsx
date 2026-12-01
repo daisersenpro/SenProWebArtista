@@ -15,6 +15,18 @@ export default function Home() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: 'SEN PRO',
+            alternateName: 'SenPro',
+            url: 'https://senpro.netlify.app/',
+          }),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
             '@type': 'Person',
             name: 'SenPro',
             url: 'https://senpro.netlify.app/',
