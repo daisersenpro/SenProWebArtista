@@ -16,8 +16,8 @@ export default function Home() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'WebSite',
-            name: 'SEN PRO',
-            alternateName: 'SenPro',
+            name: 'SenPro',
+            alternateName: 'SEN PRO',
             url: 'https://senpro.netlify.app/',
           }),
         }}
