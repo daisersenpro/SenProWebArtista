@@ -18,8 +18,8 @@ type RepeatMode = 'off' | 'all' | 'one'
 const TRACKS: Track[] = [
   {
     id: 'mamacita',
-    title: 'Mamacita (ft. Kogollete)',
-    artist: 'SenPro ft. Kogollete',
+    title: 'Mamacita',
+    artist: 'SenPro',
     cover: '/music/senpro-album/covers/01-mamacita.png',
     audioSrc: '/music/senpro-album/audio/01-mamacita.mp3',
     duration: '3:24',
