@@ -105,6 +105,8 @@ export default function MusicSection() {
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const playlistRef = useRef<HTMLDivElement | null>(null)
+  const playlistDragStartRef = useRef<number | null>(null)
+  const lastPlaylistWheelRef = useRef(0)
   const audioContextRef = useRef<AudioContext | null>(null)
   const analyserRef = useRef<AnalyserNode | null>(null)
   const sourceRef = useRef<MediaElementAudioSourceNode | null>(null)
@@ -336,6 +338,28 @@ export default function MusicSection() {
     selectTrack(previousIndex, { autoplay: true, fromHistory: true })
   }
 
+  const movePlaylistSelection = (direction: -1 | 1) => {
+    const nextIndex = (selectedIndex + direction + TRACKS.length) % TRACKS.length
+    selectTrack(nextIndex, { autoplay: true })
+  }
+
+  useEffect(() => {
+    const playlist = playlistRef.current
+    if (!playlist) return
+
+    const handleWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaY) < 15) return
+      event.preventDefault()
+      const now = Date.now()
+      if (now - lastPlaylistWheelRef.current < 180) return
+      lastPlaylistWheelRef.current = now
+      movePlaylistSelection(event.deltaY > 0 ? 1 : -1)
+    }
+
+    playlist.addEventListener('wheel', handleWheel, { passive: false })
+    return () => playlist.removeEventListener('wheel', handleWheel)
+  }, [selectedIndex])
+
   const handleTrackEnded = () => {
     if (repeatMode === 'one') {
       const audio = audioRef.current
@@ -369,7 +393,7 @@ export default function MusicSection() {
   }
 
   const buyUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    `Hola, quiero comprar la canción "${selectedTrack.title}" por ${TRACK_PRICE}. Uso personal. No incluye derechos comerciales. Redistribución no exclusiva. Después de confirmar el pago, coordino contigo la entrega por WhatsApp.`,
+    `Hola, quiero comprar la copia digital de "${selectedTrack.title}" por ${TRACK_PRICE}. Copia digital para uso personal y no comercial.`,
   )}`
 
   return (
@@ -595,23 +619,23 @@ export default function MusicSection() {
                 <div>
                   <p className="font-semibold uppercase text-amber-200">{TRACK_PRICE} · copia digital</p>
                   <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                    Uso personal. No incluye derechos comerciales. Redistribución no exclusiva.
+                    Copia digital para uso personal y no comercial.
                   </p>
                 </div>
                 <a
                   href={buyUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-300 to-amber-500 px-5 py-3 text-sm font-bold text-black shadow-[0_0_24px_rgba(251,191,36,0.22)] transition hover:shadow-[0_0_32px_rgba(251,191,36,0.4)]"
+                  className="inline-flex w-fit items-center justify-center gap-1.5 self-start whitespace-nowrap rounded-full bg-gradient-to-r from-amber-300 to-amber-500 px-4 py-2 text-xs font-bold text-black shadow-[0_0_16px_rgba(251,191,36,0.16)] transition hover:shadow-[0_0_24px_rgba(251,191,36,0.3)] sm:self-center"
                 >
                   <WhatsAppIcon />
-                  Solicitar copia por WhatsApp
+                  Comprar por WhatsApp
                 </a>
               </div>
             </div>
 
-            <aside className="order-first min-w-0 border-b border-white/10 bg-black/20 p-4 sm:p-5 lg:order-last lg:border-b-0 lg:border-l lg:border-t-0 lg:p-6">
-              <div className="mb-4 flex items-center justify-between gap-3">
+            <aside className="order-first min-w-0 border-b border-white/10 bg-black/20 p-4 sm:p-5 lg:order-last lg:flex lg:flex-col lg:border-b-0 lg:border-l lg:border-t-0 lg:p-6">
+              <div className="mb-4 flex shrink-0 items-center justify-between gap-3">
                 <div>
                   <p className="text-[10px] uppercase tracking-[0.25em] text-amber-300/70">Playlist</p>
                   <h3 className="mt-1 text-xl font-bold">Selección musical</h3>
@@ -620,70 +644,128 @@ export default function MusicSection() {
                   <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-zinc-400">{TRACKS.length} temas</span>
                   <button
                     type="button"
-                    aria-label="Desplazar playlist a la izquierda"
-                    onClick={() => playlistRef.current?.scrollBy({ left: -250, behavior: 'smooth' })}
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-lg text-zinc-300 transition hover:border-amber-300/40 hover:text-amber-200 lg:hidden"
+                    aria-label="Tema anterior"
+                    onClick={() => movePlaylistSelection(-1)}
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-zinc-300 transition hover:border-amber-300/40 hover:text-amber-200"
                   >
-                    ‹
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path d="m7 14 5-5 5 5" />
+                    </svg>
                   </button>
                   <button
                     type="button"
-                    aria-label="Desplazar playlist a la derecha"
-                    onClick={() => playlistRef.current?.scrollBy({ left: 250, behavior: 'smooth' })}
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-lg text-zinc-300 transition hover:border-amber-300/40 hover:text-amber-200 lg:hidden"
+                    aria-label="Tema siguiente"
+                    onClick={() => movePlaylistSelection(1)}
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-zinc-300 transition hover:border-amber-300/40 hover:text-amber-200"
                   >
-                    ›
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path d="m7 10 5 5 5-5" />
+                    </svg>
                   </button>
                 </div>
               </div>
 
               <div
                 ref={playlistRef}
-                className="flex min-w-0 snap-x snap-mandatory gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:max-h-[620px] lg:grid-cols-1 lg:overflow-x-hidden lg:overflow-y-auto lg:pr-1 lg:[scrollbar-width:thin]"
+                role="group"
+                aria-label="Rueda de temas. Usa la rueda, arrastra o selecciona una carátula."
+                tabIndex={0}
+                onPointerDown={(event) => {
+                  if (event.pointerType === 'mouse' && event.button !== 0) return
+                  playlistDragStartRef.current = event.clientY
+                }}
+                onPointerUp={(event) => {
+                  const startY = playlistDragStartRef.current
+                  playlistDragStartRef.current = null
+                  if (startY === null || Math.abs(startY - event.clientY) < 32) return
+                  movePlaylistSelection(startY > event.clientY ? 1 : -1)
+                }}
+                onPointerCancel={() => {
+                  playlistDragStartRef.current = null
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+                    event.preventDefault()
+                    movePlaylistSelection(1)
+                    playlistRef.current?.focus()
+                  } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+                    event.preventDefault()
+                    movePlaylistSelection(-1)
+                    playlistRef.current?.focus()
+                  } else if (event.key === 'Home') {
+                    event.preventDefault()
+                    selectTrack(0, { autoplay: true })
+                    playlistRef.current?.focus()
+                  } else if (event.key === 'End') {
+                    event.preventDefault()
+                    selectTrack(TRACKS.length - 1, { autoplay: true })
+                    playlistRef.current?.focus()
+                  }
+                }}
+                className="playlist-wheel relative h-[300px] min-w-0 touch-none select-none overflow-hidden rounded-2xl border border-white/5 bg-[radial-gradient(ellipse_at_center,rgba(251,191,36,0.08),transparent_72%)] [perspective:900px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:h-[340px] lg:h-auto lg:min-h-[320px] lg:flex-1"
               >
-                {TRACKS.map((track, index) => {
-                  const isSelected = track.id === selectedTrack.id
-                  return (
-                    <button
-                      key={track.id}
-                      type="button"
-                      onClick={() => {
-                        if (isSelected) {
-                          void togglePlayback()
-                        } else {
-                          selectTrack(index, { autoplay: true })
-                        }
-                      }}
-                      aria-current={isSelected ? 'true' : undefined}
-                      className={`group flex min-w-[220px] snap-start items-center gap-2.5 rounded-xl border p-2 text-left transition lg:min-w-0 ${
-                        isSelected
-                          ? 'border-amber-300/60 bg-amber-300/[0.08] shadow-[0_0_18px_rgba(251,191,36,0.08),inset_0_1px_0_rgba(255,255,255,0.06)]'
-                          : 'border-white/5 bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.05]'
-                      }`}
-                    >
-                      <div className="relative shrink-0">
-                        <img
-                          src={encodeURI(track.cover)}
-                          alt=""
-                          className="h-11 w-11 rounded-lg object-cover"
-                          loading="lazy"
-                        />
-                        <span className={`absolute inset-0 flex items-center justify-center rounded-xl bg-black/35 text-white transition ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
-                          {isSelected && isPlaying ? <PauseIcon small /> : <PlayIcon small />}
+                <div className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[68px] w-full max-w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-amber-300/20 bg-amber-300/[0.03]" />
+                <div className="absolute inset-0 [transform-style:preserve-3d]">
+                  {TRACKS.map((track, index) => {
+                    const isSelected = track.id === selectedTrack.id
+                    const midpoint = Math.floor(TRACKS.length / 2)
+                    const offset =
+                      ((index - selectedIndex + TRACKS.length + midpoint) % TRACKS.length) - midpoint
+                    const distance = Math.abs(offset)
+                    const isVisible = distance <= 2
+                    return (
+                      <button
+                        key={track.id}
+                        type="button"
+                        onClick={() => {
+                          if (isSelected) {
+                            void togglePlayback()
+                          } else {
+                            selectTrack(index, { autoplay: true })
+                          }
+                        }}
+                        tabIndex={isVisible ? 0 : -1}
+                        aria-hidden={!isVisible}
+                        aria-current={isSelected ? 'true' : undefined}
+                        style={{
+                          transform: `translate(-50%, -50%) rotateX(${offset * 28}deg) translateZ(var(--wheel-radius))`,
+                          opacity: isVisible ? 1 - distance * 0.19 : 0,
+                          zIndex: TRACKS.length - distance,
+                          backfaceVisibility: 'hidden',
+                          pointerEvents: isVisible ? 'auto' : 'none',
+                        }}
+                        className={`group absolute left-1/2 top-1/2 flex h-[68px] w-full max-w-[270px] items-center gap-3 rounded-xl border p-2 text-left transition-all duration-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+                          isSelected
+                            ? 'border-amber-300/60 bg-amber-300/[0.08] shadow-[0_0_18px_rgba(251,191,36,0.08),inset_0_1px_0_rgba(255,255,255,0.06)]'
+                            : 'border-white/10 bg-zinc-900/90 hover:border-amber-300/30 hover:bg-zinc-800'
+                        }`}
+                      >
+                        <div className="relative shrink-0">
+                          <img
+                            src={encodeURI(track.cover)}
+                            alt=""
+                            className="h-12 w-12 rounded-lg object-cover"
+                            loading="lazy"
+                          />
+                          <span className={`absolute inset-0 flex items-center justify-center rounded-xl bg-black/35 text-white transition ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+                            {isSelected && isPlaying ? <PauseIcon small /> : <PlayIcon small />}
+                          </span>
+                        </div>
+                        <span className="min-w-0 flex-1">
+                          <span className={`block truncate text-sm font-semibold ${isSelected ? 'text-amber-100' : 'text-zinc-100'}`}>
+                            {track.title}
+                          </span>
+                          <span className="mt-0.5 block truncate text-[11px] text-zinc-500">{track.artist}</span>
                         </span>
-                      </div>
-                      <span className="min-w-0 flex-1">
-                        <span className={`block truncate text-sm font-semibold ${isSelected ? 'text-amber-100' : 'text-zinc-100'}`}>
-                          {track.title}
+                        <span className={`shrink-0 text-[11px] tabular-nums ${isSelected ? 'text-amber-200' : 'text-zinc-500'}`}>
+                          {track.duration}
                         </span>
-                        <span className="mt-0.5 block truncate text-[11px] text-zinc-500">{track.artist}</span>
-                      </span>
-                      <span className={`shrink-0 text-[11px] tabular-nums ${isSelected ? 'text-amber-200' : 'text-zinc-500'}`}>
-                        {track.duration}
-                      </span>
-                    </button>
-                  )
-                })}
+                      </button>
+                    )
+                  })}
+                </div>
+                <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-10 bg-gradient-to-b from-[#101114] to-transparent" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-10 bg-gradient-to-t from-[#101114] to-transparent" />
               </div>
             </aside>
           </div>
@@ -691,6 +773,16 @@ export default function MusicSection() {
       </div>
 
       <style jsx>{`
+        .playlist-wheel {
+          --wheel-radius: clamp(100px, 16vh, 132px);
+        }
+
+        @media (min-width: 1024px) {
+          .playlist-wheel {
+            --wheel-radius: clamp(105px, 18vh, 145px);
+          }
+        }
+
         .reel-spinning {
           animation: reel-spin 6s linear infinite;
         }
@@ -791,7 +883,7 @@ function RepeatIcon() {
 
 function WhatsAppIcon() {
   return (
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M20.2 11.6a8.2 8.2 0 0 1-12.1 7.2L3 20l1.2-4.9a8.2 8.2 0 1 1 16-3.5Z" />
       <path d="M8.2 7.7c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4-.1.6.4.7 1.1 1.5 1.9 1.9.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .8-.4 1.5-1 1.8-.5.3-1.2.4-2.1.1-1-.3-2.1-.9-3.3-2.1-1-.9-1.7-2.1-1.9-3.1-.2-.9 0-1.6.4-2.1Z" />
     </svg>
