@@ -1,6 +1,21 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { DetailedHTMLProps, HTMLAttributes } from 'react'
+
+declare module 'react' {
+  namespace JSX {
+    interface IntrinsicElements {
+      'img-auto-parallax': DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & {
+        src: string
+        alt: string
+        model?: string
+        trigger?: string
+        class?: string
+      }
+    }
+  }
+}
 
 type GalleryImage = {
   src: string
@@ -29,10 +44,34 @@ const GALLERY_CAPTIONS: Record<string, string> = {
 export default function Gallery() {
   const [images, setImages] = useState<GalleryImage[]>([])
   const [activeImage, setActiveImage] = useState<string | null>(null)
+  const [parallaxReady, setParallaxReady] = useState(false)
   const [showAllImages, setShowAllImages] = useState(false)
   const [rotationIndex, setRotationIndex] = useState(0)
   const railRef = useRef<HTMLDivElement | null>(null)
   const closeButtonRef = useRef<HTMLButtonElement | null>(null)
+
+  useEffect(() => {
+    if (!activeImage || parallaxReady) return
+
+    let cancelled = false
+    import('img-auto-parallax')
+      .then(({ configure }) => {
+        configure({
+          wasmPaths: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/',
+        })
+        return import('img-auto-parallax/define')
+      })
+      .then(() => {
+        if (!cancelled) setParallaxReady(true)
+      })
+      .catch((error: unknown) => {
+        console.error('No se pudo cargar el efecto parallax de la galería.', error)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [activeImage, parallaxReady])
 
   useEffect(() => {
     fetch('/api/gallery')
@@ -277,11 +316,21 @@ export default function Gallery() {
                 ‹
               </button>
 
-              <img
-                src={activeImage}
-                alt={captionFromPath(activeImage)}
-                className="w-full max-h-[80vh] object-contain"
-              />
+              {parallaxReady ? (
+                <img-auto-parallax
+                  src={activeImage}
+                  alt={captionFromPath(activeImage)}
+                  model="fastdepth"
+                  trigger="auto"
+                  class="block w-full max-h-[80vh] object-contain"
+                />
+              ) : (
+                <img
+                  src={activeImage}
+                  alt={captionFromPath(activeImage)}
+                  className="w-full max-h-[80vh] object-contain"
+                />
+              )}
 
               <button
                 type="button"
