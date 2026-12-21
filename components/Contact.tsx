@@ -153,13 +153,17 @@ export default function Contact() {
   }, [])
 
   return (
-    <section id="contact" className="py-24">
-      <div className="container">
-        <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-          <div>
-            <h2 className="text-3xl font-bold mb-4">Contacto</h2>
-            <p className="text-gray-400 mb-6">Escríbenos para booking, prensa o compras de merch.</p>
+    <section id="contact" className="section-shell section-band">
+      <div className="section-container">
+        <div className="section-header">
+          <span className="section-eyebrow">Hablemos</span>
+          <h2 className="section-title">Contacto</h2>
+          <p className="section-lead">Escríbenos para booking, prensa o compras de merch.</p>
+          <div className="section-header-line" />
+        </div>
 
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+          <div className="min-w-0">
             {!sent ? (
               <form onSubmit={async (e) => {
                 e.preventDefault()
@@ -259,7 +263,7 @@ export default function Contact() {
           </div>
 
           <div
-            className="group relative mx-auto w-full cursor-pointer select-none"
+            className="group relative mx-auto w-full min-w-0 cursor-pointer select-none"
             onPointerLeave={stopScratchLoop}
             onFocus={() => setIsScratchActive(true)}
             onBlur={stopScratchLoop}
@@ -311,7 +315,7 @@ export default function Contact() {
               </div>
             </div>
           </div>
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <BeatMaker />
           </div>
         </div>

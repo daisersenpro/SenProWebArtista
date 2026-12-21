@@ -190,15 +190,17 @@ export default function Gallery() {
   }
 
   return (
-    <section id="gallery" className="bg-black/40 py-24">
-      <div className="container">
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.3em] text-amber-300">En imágenes</p>
-            <h2 className="text-3xl font-bold md:text-4xl">Galería</h2>
-          </div>
+    <section id="gallery" className="section-shell">
+      <div className="section-container">
+        <div className="section-header">
+          <span className="section-eyebrow">En imágenes</span>
+          <h2 className="section-title">Galería</h2>
+          <p className="section-lead">
+            Momentos, shows y sesiones de SenPro capturados en cámara.
+          </p>
+          <div className="section-header-line" />
           {images.length > 0 && (
-            <p className="shrink-0 text-sm text-gray-400">
+            <p className="mt-6 text-sm text-gray-400">
               <span className="font-semibold text-white">{images.length}</span> momentos
             </p>
           )}
