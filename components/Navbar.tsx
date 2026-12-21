@@ -9,10 +9,33 @@ export default function Navbar() {
 
   const closeMenu = () => setIsMenuOpen(false)
 
+  const scrollToTop = () => {
+    closeMenu()
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   return (
     <nav className="fixed left-0 top-0 z-50 w-full bg-transparent">
       <div className="container flex items-center justify-between py-4">
-        <div />
+        <Link
+          href="#"
+          onClick={(event) => {
+            event.preventDefault()
+            scrollToTop()
+          }}
+          aria-label="SenPro — volver arriba"
+          title="Volver arriba"
+          className="inline-flex shrink-0 items-center rounded-full transition hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <Image
+            src="/images/logonuevo.png"
+            alt="SenPro"
+            width={44}
+            height={44}
+            priority
+            className="h-10 w-10 md:h-11 md:w-11"
+          />
+        </Link>
 
         <div className="hidden md:flex items-center gap-6 text-sm">
           <Link href="#videos" className="hover:underline">Videos</Link>

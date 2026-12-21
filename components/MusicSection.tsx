@@ -12,7 +12,7 @@ type Track = {
 }
 
 const WHATSAPP_NUMBER = '56949728928'
-const TRACK_PRICE = '$1.990 CLP'
+const TRACK_PRICE = '$4.000 CLP'
 type RepeatMode = 'off' | 'all' | 'one'
 
 const TRACKS: Track[] = [
@@ -393,7 +393,7 @@ export default function MusicSection() {
   }
 
   const buyUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    `Hola, quiero comprar la copia digital de "${selectedTrack.title}" por ${TRACK_PRICE}. Copia digital para uso personal y no comercial.`,
+    `Hola, ¿cómo estás? Quiero comprar la copia digital original de "${selectedTrack.title}" por ${TRACK_PRICE}. Es para uso personal y no comercial.`,
   )}`
 
   return (
@@ -617,9 +617,9 @@ export default function MusicSection() {
 
               <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-amber-400/15 bg-amber-400/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="font-semibold uppercase text-amber-200">{TRACK_PRICE} · copia digital</p>
+                  <p className="font-semibold uppercase text-amber-200">{TRACK_PRICE} · copia digital original</p>
                   <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                    Copia digital para uso personal y no comercial.
+                    Copia digital original para uso personal y no comercial.
                   </p>
                 </div>
                 <a
