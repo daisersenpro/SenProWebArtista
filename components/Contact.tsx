@@ -153,17 +153,13 @@ export default function Contact() {
   }, [])
 
   return (
-    <section id="contact" className="section-shell section-band">
-      <div className="section-container">
-        <div className="section-header">
-          <span className="section-eyebrow">Hablemos</span>
-          <h2 className="section-title">Contacto</h2>
-          <p className="section-lead">Escríbenos para booking, prensa o compras de merch.</p>
-          <div className="section-header-line" />
-        </div>
-
+    <section id="contact" className="py-[84px] md:py-32">
+      <div className="container">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div className="min-w-0">
+            <h2 className="text-3xl font-bold mb-4">Contacto</h2>
+            <p className="text-gray-400 mb-6">Escríbenos para booking, prensa o compras de merch.</p>
+
             {!sent ? (
               <form onSubmit={async (e) => {
                 e.preventDefault()

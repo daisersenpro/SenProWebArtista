@@ -52,16 +52,9 @@ export default function Merch() {
   }
 
   return (
-    <section id="merch" className="section-shell section-band">
-      <div className="section-container">
-        <div className="section-header">
-          <span className="section-eyebrow">Tienda oficial</span>
-          <h2 className="section-title">Merch</h2>
-          <p className="section-lead">
-            Merch oficial de SenPro: elige tu talla y color y coordina tu compra directo por WhatsApp.
-          </p>
-          <div className="section-header-line" />
-        </div>
+    <section id="merch" className="py-[84px] md:py-32 bg-black/30">
+      <div className="container">
+        <h2 className="text-3xl font-bold mb-6">Merch</h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
           {/* Polerón SenPro */}

@@ -11,7 +11,7 @@ export default function Footer() {
   }, [])
 
   return (
-    <footer className="bg-black/80 py-12">
+    <footer className="bg-black/80 border-t border-white/10 py-12">
       <div className="container">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
           {/* Brand */}

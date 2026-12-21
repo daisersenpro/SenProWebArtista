@@ -114,15 +114,17 @@ export default function VideosSection() {
   }
 
   return (
-    <section id="videos" className="section-shell">
-      <div className="section-container">
-        <div className="section-header">
-          <span className="section-eyebrow">Videos</span>
-          <h2 className="section-title">Participaciones, tocatas e invitaciones</h2>
-          <p className="section-lead">
+    <section id="videos" className="py-[84px] md:py-32 bg-gradient-to-b from-black/10 via-black/30 to-black/10">
+      <div className="container">
+        <div className="max-w-4xl mx-auto text-center mb-10">
+          <p className="text-sm uppercase tracking-[0.35em] text-red-200/90">Videos</p>
+          <h2 className="mt-3 text-3xl md:text-5xl font-bold">Participaciones, tocatas e invitaciones</h2>
+          <p className="mt-4 text-gray-300 max-w-3xl mx-auto">
             Un espacio para ir subiendo clips destacados de SenPro: apariciones en TV, concursos, tocatas y cualquier momento importante.
           </p>
-          <div className="section-header-line" />
+          <p className="mt-3 text-sm text-gray-400">
+            Clips destacados de TV, concursos, tocatas e invitaciones.
+          </p>
         </div>
 
         <div className="relative">

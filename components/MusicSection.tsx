@@ -397,16 +397,17 @@ export default function MusicSection() {
   )}`
 
   return (
-    <section id="music" className="section-shell section-band">
-      <div className="section-container">
-        <div className="section-header">
-          <span className="section-eyebrow">SEN PRO · Reproductor musical</span>
-          <h2 className="section-title">Música</h2>
-          <p className="section-lead">
-            Reproduce la selección, sigue la señal y deja que el álbum fluya.
-          </p>
-          <div className="section-header-line" />
-          <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-xs text-zinc-300">
+    <section id="music" className="scroll-mt-16 py-[84px] md:py-32">
+      <div className="container">
+        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="mb-2 text-sm uppercase tracking-[0.3em] text-amber-400">SEN PRO · Reproductor musical</p>
+            <h2 className="text-3xl font-bold sm:text-4xl">Música</h2>
+            <p className="mt-3 max-w-2xl text-zinc-400">
+              Reproduce la selección, sigue la señal y deja que el álbum fluya.
+            </p>
+          </div>
+          <div className="inline-flex items-center gap-2 self-start rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-xs text-zinc-300">
             <span className={`h-2 w-2 rounded-full ${isPlaying ? 'bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.9)]' : 'bg-zinc-500'}`} />
             {isPlaying ? 'Reproduciendo ahora' : 'Listo para sonar'}
           </div>

@@ -7,15 +7,6 @@
 :root {
   --bg: #000000;
   --muted: #9ca3af;
-  --section-max: 1240px;
-  --section-gap: 128px;
-  --band: #0b0b0e;
-  --line-soft: rgba(255, 255, 255, 0.07);
-  --rule-accent: linear-gradient(90deg, #fbbf24 0%, #f59e0b 55%, #dc2626 100%);
-}
-
-html {
-  scroll-behavior: smooth;
 }
 
 html, body, #__next {
@@ -23,7 +14,6 @@ html, body, #__next {
 }
 
 body {
-  overflow-x: hidden;
   background: var(--bg);
   color: #fff;
   font-family: 'Cinzel', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
@@ -35,102 +25,6 @@ body {
   margin-right: auto;
   padding-left: 1rem;
   padding-right: 1rem;
-}
-
-/* ==========================================================================
-   SECTION ARCHITECTURE (WordPress-style bands)
-   ========================================================================== */
-section[id] {
-  scroll-margin-top: 5rem;
-}
-
-.section-shell {
-  position: relative;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.section-shell.section-band {
-  background: var(--band);
-}
-
-.section-container {
-  width: min(var(--section-max), calc(100% - 64px));
-  margin-inline: auto;
-  padding-block: var(--section-gap);
-}
-
-.section-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 72px;
-  text-align: center;
-}
-
-.section-eyebrow {
-  display: block;
-  margin-bottom: 14px;
-  color: #fcd34d;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.32em;
-  line-height: 1.4;
-  text-transform: uppercase;
-}
-
-.section-title {
-  margin: 0;
-  font-size: clamp(2.2rem, 4.4vw, 3.5rem);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: 0.01em;
-  text-wrap: balance;
-  overflow-wrap: break-word;
-}
-
-.section-lead {
-  max-width: 62ch;
-  margin: 16px auto 0;
-  color: #a1a1aa;
-  font-size: clamp(1rem, 1.4vw, 1.125rem);
-  line-height: 1.7;
-  text-wrap: pretty;
-}
-
-.section-header-line {
-  width: 64px;
-  height: 3px;
-  margin: 24px auto 0;
-  border-radius: 9999px;
-  background: var(--rule-accent);
-}
-
-.accent-line {
-  background: var(--rule-accent);
-}
-
-@media (max-width: 800px) {
-  .section-container {
-    width: calc(100% - 36px);
-    padding-block: 84px;
-  }
-
-  .section-header {
-    margin-bottom: 48px;
-  }
-}
-
-footer {
-  position: relative;
-}
-footer::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: var(--rule-accent);
 }
 
 .gothic-logo {
@@ -176,19 +70,5 @@ footer::before {
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
 }
 
